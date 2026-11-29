@@ -103,6 +103,15 @@ public class MembershipServiceImpl implements MembershipService {
     return false;
   }
 
+  /**
+   * Renders a value as a CEL string literal, escaping backslashes and single quotes. The
+   * checkTransitiveMembership query is a CEL expression, so the member key must be quoted: {@code
+   * member_key_id == 'member_key_id_value'}.
+   */
+  private static String toCelStringLiteral(String value) {
+    return "'" + value.replace("\\", "\\\\").replace("'", "\\'") + "'";
+  }
+
   @Override
   public boolean checkGroupMembership(String email, String groupId) {
     String google_cloud_project_id =
@@ -115,7 +124,7 @@ public class MembershipServiceImpl implements MembershipService {
       // Let RestTemplate handle the final encoding
       url =
           UriComponentsBuilder.fromHttpUrl(String.format(GROUPS_API_URL, groupId))
-              .queryParam("query", "member_key_id == " + email)
+              .queryParam("query", "member_key_id == " + toCelStringLiteral(email))
               .build(false)
               .toUriString();
 
