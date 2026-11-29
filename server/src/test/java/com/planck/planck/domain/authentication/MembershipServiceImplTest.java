@@ -108,7 +108,7 @@ class MembershipServiceImplTest {
   }
 
   @Test
-  @DisplayName("Should return true if allowlist contains the wildcard character (*)")
+  @DisplayName("Should return true if the allowlist contains the wildcard character (*)")
   void checkEmailIsAllowed_ReturnsTrue_ForWildcardAllowlist() {
 
     String[] allowlist = {"some-group", " " + ALLOW_ALL_ALLOWLIST_STRING + " "};
@@ -139,6 +139,40 @@ class MembershipServiceImplTest {
     HttpHeaders headers = httpEntityCaptor.getValue().getHeaders();
     assertEquals("Bearer fake-access-token", headers.getFirst("Authorization"));
     assertEquals(TEST_PROJECT_ID, headers.getFirst("x-goog-user-project"));
+  }
+
+  @Test
+  @DisplayName("Should send a quoted CEL expression when checking group membership")
+  void checkEmailIsAllowed_SendsQuotedCelExpression_WhenUserIsInGroup() throws IOException {
+
+    setupPositiveMembershipCheck();
+
+    boolean isAllowed = membershipService.checkEmailIsAllowed(TEST_EMAIL);
+
+    assertTrue(isAllowed);
+
+    ArgumentCaptor<String> urlCaptor = ArgumentCaptor.forClass(String.class);
+    verify(restTemplate)
+        .exchange(urlCaptor.capture(), eq(HttpMethod.GET), any(HttpEntity.class), eq(String.class));
+
+    assertTrue(urlCaptor.getValue().contains("member_key_id == 'user@example.com'"));
+  }
+
+  @Test
+  @DisplayName("Should escape single quotes in the CEL expression")
+  void checkEmailIsAllowed_EscapesSingleQuoteInCelExpression() throws IOException {
+
+    setupPositiveMembershipCheck();
+
+    boolean isAllowed = membershipService.checkEmailIsAllowed("o'brien@example.com");
+
+    assertTrue(isAllowed);
+
+    ArgumentCaptor<String> urlCaptor = ArgumentCaptor.forClass(String.class);
+    verify(restTemplate)
+        .exchange(urlCaptor.capture(), eq(HttpMethod.GET), any(HttpEntity.class), eq(String.class));
+
+    assertTrue(urlCaptor.getValue().contains("member_key_id == 'o\\'brien@example.com'"));
   }
 
   @Test
