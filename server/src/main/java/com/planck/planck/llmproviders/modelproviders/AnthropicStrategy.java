@@ -62,15 +62,15 @@ public class AnthropicStrategy extends ChatProviderStrategy {
       optionsBuilder.stopSequences((List<String>) this.properties.get("stop_sequences"));
     }
 
-    if (this.properties.get("temperature") != null) {
+    if (acceptsSampling(resolvedModel) && this.properties.get("temperature") != null) {
       optionsBuilder.temperature(Double.valueOf(this.properties.get("temperature").toString()));
     }
 
-    if (this.properties.get("top_p") != null) {
+    if (acceptsSampling(resolvedModel) && this.properties.get("top_p") != null) {
       optionsBuilder.topP(Double.valueOf(this.properties.get("top_p").toString()));
     }
 
-    if (this.properties.get("top_k") != null) {
+    if (acceptsSampling(resolvedModel) && this.properties.get("top_k") != null) {
       optionsBuilder.topK(Integer.valueOf(this.properties.get("top_k").toString()));
     }
 
@@ -98,15 +98,15 @@ public class AnthropicStrategy extends ChatProviderStrategy {
       optionsBuilder.stopSequences((List<String>) this.properties.get("stop_sequences"));
     }
 
-    if (this.properties.get("temperature") != null) {
+    if (acceptsSampling(resolvedModel) && this.properties.get("temperature") != null) {
       optionsBuilder.temperature(Double.valueOf(this.properties.get("temperature").toString()));
     }
 
-    if (this.properties.get("top_p") != null) {
+    if (acceptsSampling(resolvedModel) && this.properties.get("top_p") != null) {
       optionsBuilder.topP(Double.valueOf(this.properties.get("top_p").toString()));
     }
 
-    if (this.properties.get("top_k") != null) {
+    if (acceptsSampling(resolvedModel) && this.properties.get("top_k") != null) {
       optionsBuilder.topK(Integer.valueOf(this.properties.get("top_k").toString()));
     }
 
@@ -121,6 +121,10 @@ public class AnthropicStrategy extends ChatProviderStrategy {
     }
 
     return optionsBuilder.build();
+  }
+
+  private boolean acceptsSampling(String model) {
+    return !"claude-opus-4-8".equals(model);
   }
 
   private String resolveModelName(String name) {
@@ -143,8 +147,9 @@ public class AnthropicStrategy extends ChatProviderStrategy {
         return "claude-3-haiku-20240307";
       case "claude-3-sonnet":
         return "claude-3-sonnet-20240229";
+      case "claude-opus-4":
       case "claude-opus-4-20250514":
-        return "claude-opus-4";
+        return "claude-opus-4-8";
       case "claude-sonnet-4-20250514":
         return "claude-sonnet-4";
       default:
